@@ -1,4 +1,4 @@
-const CACHE='riri-v4.19-20261229-search-1';
+const CACHE='riri-v4.20-20261229-completion-date-1';
 const HOME='./index.html';
 const extras=['./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{

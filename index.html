@@ -212,10 +212,17 @@ function carry(){
 // A completed item belongs to its completion day. Keep the planned date for undo and editing.
 function todoListDate(x){
  if(!x.done)return x.date;
- if(x.completedDate===null&&x.date===today)return '';
- // While looking directly at a future day, allow an immediate undo there too.
- if(selected>today&&x.date===selected&&x.completedDate===today)return x.date;
- return x.completedDate||x.date;
+ // Legacy records with only a past date stay in place. Unknown early dates need confirmation.
+ const d=x.completedDate===undefined?x.date:x.completedDate;
+ return d&&d<=today&&validAchievementDate(d)?d:'';
+}
+function undatedTodos(){return db.todo.filter(x=>x.done&&!todoListDate(x))}
+function fixTodoDates(){
+ const items=undatedTodos();
+ show('<h2>补填完成日期</h2><p class="small">这些已完成的待办缺少实际完成日期。点选事项，填好完成日期并保存。</p>'+
+  items.map(x=>`<button type="button" class="choice">${esc(x.title)} <small>（原定 ${esc(x.date)}）</small></button>`).join('')+
+  '<div class="actions"><button onclick="settingsMenu()">返回</button></div>');
+ $('sheet').querySelectorAll('.choice').forEach((b,i)=>b.onclick=()=>edit('todo',items[i].id));
 }
 function carryLabel(x){if(!x.originDate||x.originDate>=x.date)return "";let d=parse(x.originDate);return `<span class="carry-origin">（${d.getFullYear()!==parse(x.date).getFullYear()?d.getFullYear()+"年":""}${d.getMonth()+1}月${d.getDate()}日顺延）</span>`}function refreshDay(){let now=iso(new Date());if(now!==today){let wasToday=selected===today;today=now;if(wasToday){selected=today;month=parse(today);month.setDate(1)}render()}}let habitWeekOverride=null;function changeHabitWeek(n){habitWeekOverride=shift(habitWeekOverride||week(selected),7*n);render()}function selectDate(d){habitWeekOverride=null;selected=d;month=parse(d);month.setDate(1);render()}const palette={blue:'#009dce',green:'#148321',red:'#e83d44',orange:'#ef9300',purple:'#a044c5',yellow:'#c99b00'};const defaults=[['teaching','教学','#148321'],['meeting','会议','#009dce'],['research','科研','#a044c5'],['personal','个人','#e83d44'],['other','其他','#ef9300'],['deadline','截止日期','#c99b00']];if(!Array.isArray(db.categories)||!db.categories.length)db.categories=defaults.map(([id,name,color])=>({id,name,color}));const legacy={green:'teaching',blue:'meeting',purple:'research',red:'personal',orange:'other',yellow:'deadline'};for(const x of db.schedule)if(!x.category)x.category=legacy[x.color]||'other';function category(x){return db.categories.find(c=>c.id===x.category)||db.categories[0]}function eventColor(x){return /^#[0-9a-f]{6}$/i.test(category(x).color)?category(x).color:'#009dce'}function manageCategories(){show(`<h2>日程类型设置</h2><p class="small">修改类型颜色后，该类型的所有日程将自动更新。</p><form id="categoryForm">${db.categories.map(c=>`<div class="catrow"><input required maxlength="30" name="name_${c.id}" value="${esc(c.name)}" aria-label="类型名称"><input type="color" name="color_${c.id}" value="${eventColor({category:c.id})}" aria-label="类型颜色"></div>`).join('')}<div id="newCats"></div><button type="button" class="choice" onclick="addCategoryRow()">＋ 新增类型</button><div class="actions"><button type="button" onclick="closeSheet()">取消</button><button class="save" type="submit">保存设置</button></div></form>`);$('categoryForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),next=[];for(const [k,v] of f)if(k.startsWith('name_')){let id=k.slice(5),name=v.trim();if(!name){alert('请输入类型名称');return}if(next.some(c=>c.name===name)){alert('类型名称不能重复');return}next.push({id,name,color:f.get('color_'+id)})}db.categories=next;closeSheet();render()}}function addCategoryRow(){let id=uid();$('newCats').insertAdjacentHTML('beforeend',`<div class="catrow"><input required maxlength="30" name="name_${id}" placeholder="新类型名称"><input type="color" name="color_${id}" value="#009dce"></div>`)}let activeTab='agenda';let achievementMode='day',achievementDrafts=new Map();function setTab(t){activeTab=t;for(const [name,id,panel] of [['agenda','agendaTab','agendaPanel'],['project','projectTab','projectPanel'],['memo','memoTab','memoPanel'],['achievement','achievementTab','achievementPanel']]){let on=t===name;$(id).classList.toggle('active',on);$(id).setAttribute('aria-selected',String(on));$(panel).hidden=!on}if(t==='memo')renderMemos();if(t==='project')renderProjects();updateAchievementChrome();if(t==='achievement')renderAchievements()}// Achievements are stored in the existing planner_data document.
 // Missing achievements is valid in earlier backups and synced copies.
@@ -333,7 +340,7 @@ db.calendarDisplay={holidays:true,terms:true,lunar:true,...db.calendarDisplay};
 let lunarFmt;try{lunarFmt=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric',timeZone:'Asia/Shanghai'});if(lunarFmt.resolvedOptions().calendar!=='chinese')lunarFmt=null}catch{}
 function lunarLabel(d){if(!lunarFmt)return '';const parts=lunarFmt.formatToParts(new Date(d+'T04:00:00Z'));let m=parts.find(p=>p.type==='month')?.value||'',v=parts.find(p=>p.type==='day')?.value||'';let n=Number(v);if(!Number.isInteger(n))return v==='初一'?m:v;let a='一二三四五六七八九十';return n===1?m:n<=10?'初'+a[n-1]:n<20?'十'+a[n-11]:n===20?'二十':n<30?'廿'+a[n-21]:'三十'}
 function calendarExtras(d){let result=[];if(db.calendarDisplay.holidays){let h=(holidayRanges[d.slice(0,4)]||[]).find(([a,b])=>d.slice(5)>=a&&d.slice(5)<=b);if(h)result.push(h[2]+'（休）')}if(db.calendarDisplay.terms&&solarTerms[d])result.push(solarTerms[d]);return result}
-function settingsMenu(){show(`<h2>设置 <span style="font-size:13px;font-weight:400;color:#65778a">日日 V4.19</span></h2><label class="display-switch"><span>显示未来日期的待办</span><input type="checkbox" ${showFutureTodo?'checked':''} onchange="setFutureTodoVisible(this.checked)"></label><button class="choice" onclick="manageCalendarDisplay()">日历显示 ›</button><button class="choice" onclick="manageCategories()">日程类型 ›</button><button class="choice" onclick="manageProjectStatuses()">项目状态设置 ›</button><button class="choice" onclick="manageTeachingWeek()">教学周 ›</button><button class="choice" onclick="manageDefaultReminders()">默认日程提醒 ›</button><button class="choice" onclick="manageCloud()">云同步 ›</button><button class="choice" onclick="manageBackup()">数据备份与恢复 ›</button><div class="actions"><button onclick="closeSheet()">关闭</button></div>`)}
+function settingsMenu(){const missing=undatedTodos().length;show(`<h2>设置 <span style="font-size:13px;font-weight:400;color:#65778a">日日 V4.20</span></h2>${missing?`<button class="choice" onclick="fixTodoDates()">补填完成日期（${missing}） ›</button>`:''}<label class="display-switch"><span>显示未来日期的待办</span><input type="checkbox" ${showFutureTodo?'checked':''} onchange="setFutureTodoVisible(this.checked)"></label><button class="choice" onclick="manageCalendarDisplay()">日历显示 ›</button><button class="choice" onclick="manageCategories()">日程类型 ›</button><button class="choice" onclick="manageProjectStatuses()">项目状态设置 ›</button><button class="choice" onclick="manageTeachingWeek()">教学周 ›</button><button class="choice" onclick="manageDefaultReminders()">默认日程提醒 ›</button><button class="choice" onclick="manageCloud()">云同步 ›</button><button class="choice" onclick="manageBackup()">数据备份与恢复 ›</button><div class="actions"><button onclick="closeSheet()">关闭</button></div>`)}
 function manageCalendarDisplay(){show(`<h2>日历显示</h2><form id="displayForm">${[['holidays','显示公众假期'],['terms','显示二十四节气'],['lunar','显示农历']].map(([k,n])=>`<label class="display-switch"><span>${n}</span><input type="checkbox" name="${k}" ${db.calendarDisplay[k]?'checked':''}></label>`).join('')}<p class="small">公众假期：内置中国大陆2026、2027年公布的放假安排，其他年份暂不显示放假安排。节气：1900–2100年北京时间计算。农历由浏览器提供。</p><div class="actions"><button type="button" onclick="settingsMenu()">返回</button><button class="save" type="submit">保存设置</button></div></form>`);$('displayForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);for(let k of ['holidays','terms','lunar'])db.calendarDisplay[k]=f.has(k);closeSheet();render()}}
 
 function sortGrip(){
@@ -343,11 +350,7 @@ function render(){carry();save();setTab(activeTab);updateTeachingWeek();$('month
 function todoRank(a,b){if(todoListDate(a)===todoListDate(b)&&Array.isArray(db.todoManualOrderDates)&&db.todoManualOrderDates.includes(todoListDate(a)))return 0;return Number(a.done)-Number(b.done)||Number(b.priority==='high')-Number(a.priority==='high')}
 function todoDaysLeft(d){const utc=s=>Date.UTC(...s.split('-').map((v,i)=>Number(v)-(i===1?1:0)));return Math.round((utc(d)-utc(today))/86400000)}
 function todoFutureLabel(x){
- if(x.done){
-  if(!x.completedDate||x.date<=x.completedDate)return '';
-  const d=parse(x.date),y=x.date.slice(0,4)===x.completedDate.slice(0,4)?'':d.getFullYear()+'年';
-  return `<span class="todo-future-date">原定${y}${d.getMonth()+1}月${d.getDate()}日</span>`;
- }
+ if(x.done)return '';
  if(x.date<=today)return '';let d=parse(x.date),n=todoDaysLeft(x.date);return `<span class="todo-future-date">${d.getFullYear()!==parse(today).getFullYear()?d.getFullYear()+'年':''}${d.getMonth()+1}月${d.getDate()}日 · ${n} ${n===1?'day':'days'} left</span>`}
 function todoCarryDaysLabel(x){if(selected!==today||x.date!==today||!x.originDate||!x.date)return '';const utc=s=>Date.parse(s+'T00:00:00Z');let n=Math.round((utc(x.date)-utc(x.originDate))/86400000);if(!Number.isFinite(n)||n<=0)return '';return `<span class="project-due todo-carry-days" title="从原定日期累计顺延${n}天">${n}天</span>`}
 function todoRow(x){
@@ -381,6 +384,18 @@ function toggleTodo(id){
  if(x.done)x.completedDate=today;
  else delete x.completedDate;
  render();
+ $('completeNotice')?.remove();
+ if(x.done&&selected>today){
+  const n=document.createElement('div');
+  n.id='completeNotice';n.className='reminder-toast';n.setAttribute('role','status');
+  n.style.cssText='top:auto;bottom:calc(18px + env(safe-area-inset-bottom));width:min(90%,360px);z-index:4';
+  n.innerHTML='<button type="button">撤销</button>已记入 '+today+' 的已完成待办';
+  n.querySelector('button').onclick=()=>{
+   n.remove();
+   if(db.todo.includes(x)&&x.done&&x.completedDate===today)toggleTodo(id);
+  };
+  document.body.append(n);setTimeout(()=>n.remove(),4500);
+ }
 }
 function toggleHabit(id,d){let x=db.habit.find(x=>x.id===id);if(d<=today&&occurs(x,d)){x.checks[d]=!x.checks[d];render()}}function moveById(items,source,target,after){
  const from=items.findIndex(x=>x.id===source),to=items.findIndex(x=>x.id===target);
@@ -427,7 +442,7 @@ function reorderHabit(source,target,after=false){
  if(!a||!b||!moveById(db.habit,a.id,b.id,after))return false;
  render();return true;
 }
-function show(html){$('sheet').innerHTML='<div class="handle"></div>'+html;$('overlay').classList.add('open')}function closeSheet(){$('overlay').classList.remove('open')}const names={schedule:'日程',todo:'待办',habit:'打卡'};function options(list,v){return list.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}function edit(type,id){let x=id?db[type].find(y=>y.id===id):{title:'',date:type==='todo'&&selected<today?today:selected,start:'09:00',end:'',repeat:type==='habit'?'daily':'none',reminder:'none',priority:'normal',note:'',carry:false};show(`<h2>${id?'编辑':'添加'}${names[type]}</h2><form id="editor"><label>事项名称</label><input name="title" required maxlength="100" value="${esc(x.title)}" placeholder="输入事项名称"><label>${type==='habit'?'开始日期':'日期'}</label><input type="date" name="date" required value="${x.date}">${type==='schedule'?`<div class="twocol"><div><label>开始时间</label><input type="time" name="start" required value="${esc(x.start)}"></div><div><label>结束时间（可选）</label><input type="time" name="end" value="${esc(x.end)}"></div></div><label>日程类型</label><select name="category">${db.categories.map(c=>`<option value="${c.id}" ${c.id===(x.category||db.categories[0].id)?'selected':''}>${esc(c.name)}</option>`).join('')}</select><p class="small">类型与颜色可在顶部设置中修改。</p><label>重复</label><select name="repeat">${options([['none','不重复'],['daily','每天'],['weekly','每周'],['weekdays','工作日']],x.repeat)}</select><div id="repeatSettings"><label>重复结束</label><select name="repeatEnd">${options([['never','永不结束'],['count','重复指定次数'],['date','到指定日期结束']],x.repeatEnd||'never')}</select><div id="repeatCountField"><label>总次数（含首次）</label><input type="number" name="repeatCount" min="1" max="100000" step="1" value="${esc(x.repeatCount||10)}"></div><div id="repeatDateField"><label>结束日期（含当天）</label><input type="date" name="repeatUntil" value="${esc(x.repeatUntil||x.date)}"></div></div><label>日程提醒</label><select name="reminderMode">${options([['default','使用全局默认提醒'],['custom','自定义此日程提醒'],['off','不提醒']],reminderMode(x))}</select><p class="small" id="defaultReminderSummary">默认：${esc(reminderSummary(defaultReminders()))}（可在设置中统一修改）</p><div id="customReminderFields">${reminderFields(reminderMinutes(x))}</div>`:type==='todo'?`<label>优先级</label><select name="priority">${options([['normal','普通'],['high','重要']],x.priority)}</select><p class="small">未完成的Todo将自动顺延至下一天，并保留原始日期。</p>`:`<label>重复周期</label><select name="repeat">${options([['daily','每天'],['weekdays','工作日'],['weekly','每周同一天']],x.repeat)}</select>${habitProjectField(x)}`}${type!=='habit'?`<label>备注（可选）</label><textarea name="note" rows="2">${esc(x.note)}</textarea>`:''}<div class="actions"><button type="button" onclick="closeSheet()">取消</button><button type="submit" class="save">保存</button></div>${id?`<button type="button" class="delete" onclick="removeItem('${type}','${id}')">删除${names[type]}${type==='schedule'&&x.repeat!=='none'?'…':''}</button>`:''}</form>`);if(type==='schedule'){
+function show(html){$('sheet').innerHTML='<div class="handle"></div>'+html;$('overlay').classList.add('open')}function closeSheet(){$('overlay').classList.remove('open')}const names={schedule:'日程',todo:'待办',habit:'打卡'};function options(list,v){return list.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}function edit(type,id){let x=id?db[type].find(y=>y.id===id):{title:'',date:type==='todo'&&selected<today?today:selected,start:'09:00',end:'',repeat:type==='habit'?'daily':'none',reminder:'none',priority:'normal',note:'',carry:false};show(`<h2>${id?'编辑':'添加'}${names[type]}</h2><form id="editor"><label>事项名称</label><input name="title" required maxlength="100" value="${esc(x.title)}" placeholder="输入事项名称"><label>${type==='habit'?'开始日期':type==='todo'&&x.done?'计划日期':'日期'}</label><input type="date" name="date" required value="${x.date}">${type==='todo'&&x.done?`<label for="todoCompletedDate">完成日期</label><input type="date" name="completedDate" id="todoCompletedDate" required max="${today}" value="${todoListDate(x)}">`:''}${type==='schedule'?`<div class="twocol"><div><label>开始时间</label><input type="time" name="start" required value="${esc(x.start)}"></div><div><label>结束时间（可选）</label><input type="time" name="end" value="${esc(x.end)}"></div></div><label>日程类型</label><select name="category">${db.categories.map(c=>`<option value="${c.id}" ${c.id===(x.category||db.categories[0].id)?'selected':''}>${esc(c.name)}</option>`).join('')}</select><p class="small">类型与颜色可在顶部设置中修改。</p><label>重复</label><select name="repeat">${options([['none','不重复'],['daily','每天'],['weekly','每周'],['weekdays','工作日']],x.repeat)}</select><div id="repeatSettings"><label>重复结束</label><select name="repeatEnd">${options([['never','永不结束'],['count','重复指定次数'],['date','到指定日期结束']],x.repeatEnd||'never')}</select><div id="repeatCountField"><label>总次数（含首次）</label><input type="number" name="repeatCount" min="1" max="100000" step="1" value="${esc(x.repeatCount||10)}"></div><div id="repeatDateField"><label>结束日期（含当天）</label><input type="date" name="repeatUntil" value="${esc(x.repeatUntil||x.date)}"></div></div><label>日程提醒</label><select name="reminderMode">${options([['default','使用全局默认提醒'],['custom','自定义此日程提醒'],['off','不提醒']],reminderMode(x))}</select><p class="small" id="defaultReminderSummary">默认：${esc(reminderSummary(defaultReminders()))}（可在设置中统一修改）</p><div id="customReminderFields">${reminderFields(reminderMinutes(x))}</div>`:type==='todo'?`<label>优先级</label><select name="priority">${options([['normal','普通'],['high','重要']],x.priority)}</select><p class="small">未完成的Todo将自动顺延至下一天，并保留原始日期。</p>`:`<label>重复周期</label><select name="repeat">${options([['daily','每天'],['weekdays','工作日'],['weekly','每周同一天']],x.repeat)}</select>${habitProjectField(x)}`}${type!=='habit'?`<label>备注（可选）</label><textarea name="note" rows="2">${esc(x.note)}</textarea>`:''}<div class="actions"><button type="button" onclick="closeSheet()">取消</button><button type="submit" class="save">保存</button></div>${id?`<button type="button" class="delete" onclick="removeItem('${type}','${id}')">删除${names[type]}${type==='schedule'&&x.repeat!=='none'?'…':''}</button>`:''}</form>`);if(type==='schedule'){
 let form=$('editor'),r=form.elements.namedItem("repeat"),m=form.elements.namedItem("repeatEnd"),c=form.elements.namedItem("repeatCount"),u=form.elements.namedItem("repeatUntil");
 function updateRepeat(){let active=r.value!=='none';$('repeatSettings').hidden=!active;$('repeatCountField').hidden=!active||m.value!=='count';$('repeatDateField').hidden=!active||m.value!=='date';m.disabled=!active;c.disabled=!active||m.value!=='count';u.disabled=!active||m.value!=='date';c.required=!c.disabled;u.required=!u.disabled;u.min=form.elements.namedItem("date").value}
 r.onchange=m.onchange=form.elements.namedItem("date").onchange=updateRepeat;updateRepeat();let mode=form.elements.namedItem('reminderMode');function updateReminderMode(){$('customReminderFields').hidden=mode.value!=='custom';$('defaultReminderSummary').hidden=mode.value!=='default';$('customReminderFields').querySelectorAll('input').forEach(el=>el.disabled=mode.value!=='custom')}mode.onchange=updateReminderMode;updateReminderMode();}
@@ -438,7 +453,7 @@ if(f.repeatEnd==='date'&&(!f.repeatUntil||f.repeatUntil<f.date)){alert('重复�
 if(f.repeatEnd!=='count')f.repeatCount='';if(f.repeatEnd!=='date')f.repeatUntil='';}
 if(type==='todo'){f.carry=true;if(id&&f.date!==x.date)f.originDate='';}let obj={...x,...f,id:id||uid()};if(type==='habit'){obj.checks=x.checks||{};if(obj.projectId&&!projectById(obj.projectId)){alert('请选择有效项目');return}if(x.projectId&&x.projectId!==obj.projectId)archiveHabitProjectChecks(x);importLegacyProjectChecks(obj);}if(type==='todo'){
  obj.done=x.done||false;
- if(obj.done&&id&&obj.date!==x.date&&x.completedDate===undefined)obj.completedDate=x.date>today?null:x.date;
+ if(obj.done&&(!validAchievementDate(obj.completedDate)||obj.completedDate>iso(new Date()))){alert('请填写实际完成日期，不能晚于今天');return}
 }
 if(id)db[type][db[type].findIndex(y=>y.id===id)]=obj;else db[type].push(obj);save();closeSheet();setTab('agenda');selectDate(type==='todo'&&obj.done?(todoListDate(obj)||obj.date):(id&&type==='schedule'&&occurs(obj,selected)?selected:obj.date))}}function removeItem(t,id){let x=db[t].find(x=>x.id===id);if(!x)return;
 if(t==='schedule'&&x.repeat!=='none'){
@@ -719,7 +734,7 @@ list.addEventListener('click',e=>{if(e.target.closest('.swipe-delete'))return;le
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.schedule-swipe'))closeOthers(null)});
 })();
 
-function manageBackup(){show(`<h2>数据备份与恢复</h2><p class="small">备份包含日程、待办、打卡、备忘、项目、成就及设置。导入会替换当前数据，请先备份。备份文件含个人信息，请妥善保存。</p><button class="choice" onclick="exportBackup()">导出 JSON 备份</button><label>选择备份文件<input id="backupFile" type="file" accept=".json,application/json"></label><button class="choice" onclick="importBackup()">导入并恢复</button><div class="actions"><button onclick="settingsMenu()">返回</button></div><p class="small">日日 V4.19 · 手机安装版</p>`)}
+function manageBackup(){show(`<h2>数据备份与恢复</h2><p class="small">备份包含日程、待办、打卡、备忘、项目、成就及设置。导入会替换当前数据，请先备份。备份文件含个人信息，请妥善保存。</p><button class="choice" onclick="exportBackup()">导出 JSON 备份</button><label>选择备份文件<input id="backupFile" type="file" accept=".json,application/json"></label><button class="choice" onclick="importBackup()">导入并恢复</button><div class="actions"><button onclick="settingsMenu()">返回</button></div><p class="small">日日 V4.20 · 手机安装版</p>`)}
 function exportBackup(){const data=JSON.stringify({app:'riri-planner',version:3,exportedAt:new Date().toISOString(),data:db},null,2);const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='riri-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 async function importBackup(){const f=$('backupFile').files[0];if(!f){alert('请先选择备份文件');return}try{const obj=JSON.parse(await f.text());const data=obj.app==='riri-planner'?obj.data:obj;if(!data||typeof data!=='object'||!['schedule','todo','habit'].every(k=>Array.isArray(data[k])&&data[k].every(x=>x&&typeof x==='object'&&typeof x.id==='string'&&typeof x.title==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date))))throw Error('备份格式不正确');if(!confirm('恢复备份将替换当前全部数据，是否继续？'))return;localStorage.setItem(key,JSON.stringify(data));localStorage.removeItem(key+'-reminders-fired');location.reload()}catch(e){alert('导入失败：'+e.message)}}
 if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(e=>console.warn('离线缓存注册失败',e)))}
@@ -801,8 +816,8 @@ setInterval(()=>cloudSync(),15000);window.addEventListener('online',()=>cloudSyn
    add('schedule',x,[d,x.start,category(x).name,repeat].filter(Boolean).join(' · '),x.note,d);
   }
   for(const x of db.todo){
-   const d=x.done&&x.completedDate||x.date;
-   add('todo',x,[d,state(x)].join(' · '),x.note,d);
+   const d=todoListDate(x);
+   add('todo',x,[d||'完成日期待补填',state(x)].join(' · '),x.note,d);
   }
   for(const x of db.habit)add('habit',x,'开始于 '+x.date,'',x.date);
   for(const m of db.memos){
@@ -865,8 +880,8 @@ setInterval(()=>cloudSync(),15000);window.addEventListener('online',()=>cloudSyn
    const x=db[h.kind].find(x=>x.id===h.id);if(!x)return refresh();
    let date=h.kind==='habit'&&x.date<=today?today:h.date;
    if(h.kind==='schedule')date=seriesDate(x);
-   if(h.kind==='todo')date=x.done&&x.completedDate||x.date;
-   if(!validAchievementDate(date)||h.kind==='todo'&&x.completedDate===null&&date===today){
+   if(h.kind==='todo')date=todoListDate(x);
+   if(!validAchievementDate(date)){
     dlg.close();edit(h.kind,h.id);return;
    }
    setTab('agenda');selectDate(date);
