@@ -119,7 +119,51 @@ html.sorting,html.sorting *{cursor:grabbing!important;-webkit-user-select:none!i
 #habits .habit{grid-template-columns:minmax(0,1fr) repeat(7,22px);column-gap:2px}
 #habits .dot{width:16px;height:16px}
 @media(max-width:360px){#habits .habit{grid-template-columns:minmax(0,1fr) repeat(7,20px);column-gap:1px}}
-</style></head><body><main><header><div class="month-heading"><h1 id="month"></h1><button id="teachingWeek" onclick="manageTeachingWeek()" aria-label="设置教学周"></button></div><div class="nav"><button onclick="settingsMenu()" aria-label="设置">⚙</button><button id="today">Today</button><button id="prev" aria-label="上个月">‹</button><button id="next" aria-label="下个月">›</button></div></header><div class="calendar" id="calendar"></div><div class="tabs" role="tablist" aria-label="内容切换"><button id="agendaTab" role="tab" onclick="setTab('agenda')">▦ 日程待办</button><button id="projectTab" role="tab" onclick="setTab('project')">▥ 项目进度</button><button id="memoTab" role="tab" onclick="setTab('memo')">▤ 备忘记录</button><button id="achievementTab" role="tab" onclick="setTab('achievement')">☆ 今日成就</button></div><div class="datebar" id="datebar"><span id="dateLabel"></span><span id="summary"></span></div><div id="agendaPanel" role="tabpanel" aria-labelledby="agendaTab"><section class="section"><div class="sectionhead"><h2>日程<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></h2><button onclick="edit('schedule')" aria-label="添加日程">＋</button></div><div id="schedule"></div></section><section class="section"><div class="sectionhead"><h2>待办<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m7 12 3 3 7-7"/></svg></h2><span class="count" id="count"></span><button onclick="edit('todo')" aria-label="添加待办">＋</button></div><div id="todo"></div></section><section class="section"><div class="sectionhead"><h2>每日打卡<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 9-9M17 4h3v3"/></svg></h2><div class="habit-week-nav"><button type="button" onclick="changeHabitWeek(-1)" aria-label="上一周" title="上一周">‹</button><span class="count" id="weekLabel" aria-live="polite"></span><button type="button" onclick="changeHabitWeek(1)" aria-label="下一周" title="下一周">›</button></div><button onclick="edit('habit')" aria-label="添加打卡">＋</button></div><div id="habits"></div></section></div><div id="projectPanel" class="project-panel-wrap" role="tabpanel" aria-labelledby="projectTab" hidden></div><div id="memoPanel" role="tabpanel" aria-labelledby="memoTab" hidden><section class="section"><div class="sectionhead"><h2>备忘<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9l-7 7zM14 21v-5a2 2 0 0 1 2-2h5M7 8h10M7 12h6"/></svg></h2><button onclick="editMemo()" aria-label="新增备忘清单">＋</button></div><div id="memoLists"></div></section></div><div id="achievementPanel" role="tabpanel" aria-labelledby="achievementTab" hidden>
+.nav #findOpen{display:grid;place-items:center;min-width:33px;min-height:32px;padding:5px}
+#month{white-space:nowrap}
+@media(max-width:400px){
+ header{padding-inline:10px}
+ .nav button{padding-inline:6px}
+ .nav #today{font-size:18px}
+}
+@media(max-width:354px){
+ header{padding-inline:6px}
+ #month{font-size:17px}
+ .nav{gap:2px}
+ .nav button{padding-inline:4px}
+ .nav #today{font-size:16px}
+}
+html:has(#finder[open]){overflow:hidden}
+#finder{position:fixed;inset:0 0 auto;top:max(8dvh,env(safe-area-inset-top));width:min(620px,94vw);margin:0 auto;padding:0;max-width:none;max-height:82dvh;overflow:hidden;border:0;color:var(--ink);border-radius:16px;box-shadow:0 14px 65px #081e3930}
+#finder[open]{display:flex;flex-direction:column}
+#finder::backdrop{background:#09274560}
+#finder .find-field{display:flex;align-items:center;gap:10px;padding:14px 16px 11px;color:var(--navy)}
+#finder .find-field label{display:flex;align-items:center;flex:1;min-width:0;gap:9px;padding:0 10px;border:1px solid #dce4ef;border-radius:10px;background:#f3f7fb}
+#finder label:focus-within{border-color:#7d9bbd}
+#finder svg{flex:none}
+#findQuery{min-width:0;width:100%;padding:10px 0;background:none;outline:none;border:none;color:var(--ink);font-size:16px}
+#findClose{padding:8px 0 8px 3px;white-space:nowrap}
+#findKinds{display:flex;gap:4px;padding:0 16px 10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#findKinds button{color:#475f77;font-size:14px;padding:6px 10px;border-radius:7px;white-space:nowrap}
+#findKinds button[aria-pressed=true]{background:var(--navy);color:#fff}
+#findInfo{font-size:13px;color:#637386;padding:12px 18px;line-height:1.6}
+#findResults{overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 10px 6px}
+#findResults button{width:100%;display:block;text-align:left;border-radius:9px;padding:10px;line-height:1.5;overflow-wrap:anywhere;outline-offset:-2px}
+#findResults button:hover,#findResults button:focus-visible{background:#eff5fc}
+#findResults .find-meta{display:flex;gap:8px;align-items:center;color:#5d6f83;font-size:12px;margin-bottom:4px}
+#findResults .find-meta b{font-weight:500;white-space:nowrap;background:#e9f1fa;color:var(--navy);border-radius:4px;padding:2px 6px}
+#findResults .find-excerpt{display:block;color:#53677c;font-size:13px;margin-top:3px}
+#findResults mark{border-radius:3px;background:#ffe7a4;color:#372800}
+#findResults #findMore{text-align:center;color:var(--navy);font-size:14px}
+main .find-target{outline:2px solid #507fb4;outline-offset:-2px;border-radius:5px;background:#fff6d9!important}
+@media(max-width:540px){
+ #finder{top:max(8px,env(safe-area-inset-top));max-height:calc(98dvh - env(safe-area-inset-top));width:97vw;border-radius:12px}
+ #finder .find-field{padding:11px 10px 9px}
+ #findKinds{padding:0 7px 9px;justify-content:space-between;gap:0}
+ #findKinds button{padding:7px clamp(4px,1.5vw,8px);font-size:13px}
+ #findResults{padding-inline:4px}
+}
+</style></head><body><main><header><div class="month-heading"><h1 id="month"></h1><button id="teachingWeek" onclick="manageTeachingWeek()" aria-label="设置教学周"></button></div><div class="nav"><button onclick="settingsMenu()" aria-label="设置">⚙</button><button id="findOpen" aria-label="全局搜索" title="全局搜索 (Ctrl / ⌘ + K)" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></button><button id="today">Today</button><button id="prev" aria-label="上个月">‹</button><button id="next" aria-label="下个月">›</button></div></header><div class="calendar" id="calendar"></div><div class="tabs" role="tablist" aria-label="内容切换"><button id="agendaTab" role="tab" onclick="setTab('agenda')">▦ 日程待办</button><button id="projectTab" role="tab" onclick="setTab('project')">▥ 项目进度</button><button id="memoTab" role="tab" onclick="setTab('memo')">▤ 备忘记录</button><button id="achievementTab" role="tab" onclick="setTab('achievement')">☆ 今日成就</button></div><div class="datebar" id="datebar"><span id="dateLabel"></span><span id="summary"></span></div><div id="agendaPanel" role="tabpanel" aria-labelledby="agendaTab"><section class="section"><div class="sectionhead"><h2>日程<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></h2><button onclick="edit('schedule')" aria-label="添加日程">＋</button></div><div id="schedule"></div></section><section class="section"><div class="sectionhead"><h2>待办<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m7 12 3 3 7-7"/></svg></h2><span class="count" id="count"></span><button onclick="edit('todo')" aria-label="添加待办">＋</button></div><div id="todo"></div></section><section class="section"><div class="sectionhead"><h2>每日打卡<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 9-9M17 4h3v3"/></svg></h2><div class="habit-week-nav"><button type="button" onclick="changeHabitWeek(-1)" aria-label="上一周" title="上一周">‹</button><span class="count" id="weekLabel" aria-live="polite"></span><button type="button" onclick="changeHabitWeek(1)" aria-label="下一周" title="下一周">›</button></div><button onclick="edit('habit')" aria-label="添加打卡">＋</button></div><div id="habits"></div></section></div><div id="projectPanel" class="project-panel-wrap" role="tabpanel" aria-labelledby="projectTab" hidden></div><div id="memoPanel" role="tabpanel" aria-labelledby="memoTab" hidden><section class="section"><div class="sectionhead"><h2>备忘<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9l-7 7zM14 21v-5a2 2 0 0 1 2-2h5M7 8h10M7 12h6"/></svg></h2><button onclick="editMemo()" aria-label="新增备忘清单">＋</button></div><div id="memoLists"></div></section></div><div id="achievementPanel" role="tabpanel" aria-labelledby="achievementTab" hidden>
 <section class="section achievement-section">
   <div class="achievement-switch" role="group" aria-label="成就查看方式"><button type="button" id="achievementDayMode" aria-pressed="true" onclick="setAchievementMode('day')">按日查看</button><button type="button" id="achievementAllMode" aria-pressed="false" onclick="setAchievementMode('all')">全部记录</button></div>
   <div id="achievementDaily">
@@ -137,7 +181,16 @@ html.sorting,html.sorting *{cursor:grabbing!important;-webkit-user-select:none!i
     <div class="achievement-filters"><input id="achievementSearch" type="search" placeholder="搜索成就" aria-label="关键词搜索成就" oninput="renderAchievementAll()"><div class="achievement-filter-dates"><select id="achievementFilterYear" aria-label="筛选年份" onchange="renderAchievementAll()"></select><select id="achievementFilterMonth" aria-label="筛选月份" onchange="renderAchievementAll()"><option value="">全部月份</option><option value="01">1月</option><option value="02">2月</option><option value="03">3月</option><option value="04">4月</option><option value="05">5月</option><option value="06">6月</option><option value="07">7月</option><option value="08">8月</option><option value="09">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></div></div>
     <div id="achievementTimeline" aria-live="polite"></div>
   </div>
-</section></div></main><button class="fab" id="add" aria-label="新增">＋</button><div class="overlay" id="overlay"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div><script>
+</section></div></main><dialog id="finder" aria-label="全局搜索">
+ <div class="find-field">
+  <label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="findQuery" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="160" autofocus placeholder="搜索全部记录" aria-label="搜索关键词"></label>
+  <button type="button" id="findClose">关闭</button>
+ </div>
+ <div id="findKinds" role="group" aria-label="搜索范围"></div>
+ <div id="findInfo" role="status"></div>
+ <div id="findResults"></div>
+</dialog>
+<button class="fab" id="add" aria-label="新增">＋</button><div class="overlay" id="overlay"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div><script>
 const $=id=>document.getElementById(id), key='riri-planner-v1', pad=n=>String(n).padStart(2,'0'), iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, parse=s=>new Date(s+'T12:00:00'), shift=(s,n)=>{let d=parse(s);d.setDate(d.getDate()+n);return iso(d)}, week=s=>shift(s,-(parse(s).getDay()+6)%7), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);let today=iso(new Date()), selected=today, month=parse(today);month.setDate(1);let db;try{db=JSON.parse(localStorage.getItem(key))}catch{}if(!db){db={schedule:[],todo:[],habit:[],memos:[],projects:[],projectPrefs:{currentId:''}}}if(!Array.isArray(db.projects))db.projects=[];if(!db.projectPrefs||typeof db.projectPrefs!=='object')db.projectPrefs={currentId:''};function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){if(!$('storageWarning')){let n=document.createElement('div');n.id='storageWarning';n.className='storage-warning';n.textContent='当前浏览器不允许本地保存，关闭页面后记录可能丢失。';document.querySelector('main').prepend(n)}}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function occurs(x,d){
 if(d<x.date||(x.excludedDates||[]).includes(d))return false;
 const days=Math.round((Date.parse(d+'T00:00:00Z')-Date.parse(x.date+'T00:00:00Z'))/86400000);
@@ -280,7 +333,7 @@ db.calendarDisplay={holidays:true,terms:true,lunar:true,...db.calendarDisplay};
 let lunarFmt;try{lunarFmt=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric',timeZone:'Asia/Shanghai'});if(lunarFmt.resolvedOptions().calendar!=='chinese')lunarFmt=null}catch{}
 function lunarLabel(d){if(!lunarFmt)return '';const parts=lunarFmt.formatToParts(new Date(d+'T04:00:00Z'));let m=parts.find(p=>p.type==='month')?.value||'',v=parts.find(p=>p.type==='day')?.value||'';let n=Number(v);if(!Number.isInteger(n))return v==='初一'?m:v;let a='一二三四五六七八九十';return n===1?m:n<=10?'初'+a[n-1]:n<20?'十'+a[n-11]:n===20?'二十':n<30?'廿'+a[n-21]:'三十'}
 function calendarExtras(d){let result=[];if(db.calendarDisplay.holidays){let h=(holidayRanges[d.slice(0,4)]||[]).find(([a,b])=>d.slice(5)>=a&&d.slice(5)<=b);if(h)result.push(h[2]+'（休）')}if(db.calendarDisplay.terms&&solarTerms[d])result.push(solarTerms[d]);return result}
-function settingsMenu(){show(`<h2>设置 <span style="font-size:13px;font-weight:400;color:#65778a">日日 V4.18</span></h2><label class="display-switch"><span>显示未来日期的待办</span><input type="checkbox" ${showFutureTodo?'checked':''} onchange="setFutureTodoVisible(this.checked)"></label><button class="choice" onclick="manageCalendarDisplay()">日历显示 ›</button><button class="choice" onclick="manageCategories()">日程类型 ›</button><button class="choice" onclick="manageProjectStatuses()">项目状态设置 ›</button><button class="choice" onclick="manageTeachingWeek()">教学周 ›</button><button class="choice" onclick="manageDefaultReminders()">默认日程提醒 ›</button><button class="choice" onclick="manageCloud()">云同步 ›</button><button class="choice" onclick="manageBackup()">数据备份与恢复 ›</button><div class="actions"><button onclick="closeSheet()">关闭</button></div>`)}
+function settingsMenu(){show(`<h2>设置 <span style="font-size:13px;font-weight:400;color:#65778a">日日 V4.19</span></h2><label class="display-switch"><span>显示未来日期的待办</span><input type="checkbox" ${showFutureTodo?'checked':''} onchange="setFutureTodoVisible(this.checked)"></label><button class="choice" onclick="manageCalendarDisplay()">日历显示 ›</button><button class="choice" onclick="manageCategories()">日程类型 ›</button><button class="choice" onclick="manageProjectStatuses()">项目状态设置 ›</button><button class="choice" onclick="manageTeachingWeek()">教学周 ›</button><button class="choice" onclick="manageDefaultReminders()">默认日程提醒 ›</button><button class="choice" onclick="manageCloud()">云同步 ›</button><button class="choice" onclick="manageBackup()">数据备份与恢复 ›</button><div class="actions"><button onclick="closeSheet()">关闭</button></div>`)}
 function manageCalendarDisplay(){show(`<h2>日历显示</h2><form id="displayForm">${[['holidays','显示公众假期'],['terms','显示二十四节气'],['lunar','显示农历']].map(([k,n])=>`<label class="display-switch"><span>${n}</span><input type="checkbox" name="${k}" ${db.calendarDisplay[k]?'checked':''}></label>`).join('')}<p class="small">公众假期：内置中国大陆2026、2027年公布的放假安排，其他年份暂不显示放假安排。节气：1900–2100年北京时间计算。农历由浏览器提供。</p><div class="actions"><button type="button" onclick="settingsMenu()">返回</button><button class="save" type="submit">保存设置</button></div></form>`);$('displayForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);for(let k of ['holidays','terms','lunar'])db.calendarDisplay[k]=f.has(k);closeSheet();render()}}
 
 function sortGrip(){
@@ -455,7 +508,7 @@ function projectCheckStart(p){let dates=[p.checkStart,...Object.keys(p.checkins|
 function projectChecked(p,d){let linked=linkedProjectHabits(p);return linked.some(h=>h.checks?.[d]===true)||(!linked.some(h=>occurs(h,d))&&p.checkins?.[d]===true)}
 function projectCheckLine(p){let start=projectCheckStart(p),linked=linkedProjectHabits(p);if(!linked.length&&!Object.values(p.checkins||{}).some(v=>v===true))return '';if(start>today)return `<div class="project-checkline"><span class="project-check-future">${esc(projectTargetDate(start))} 开始打卡</span></div>`;let marks=[];for(let d=start;d<=today;d=shift(d,1)){let checked=projectChecked(p,d),isToday=d===today,label=checked?'已打卡':isToday?'今日未打卡':'未打卡';marks.push(`<span class="project-day ${checked?'checked':isToday?'pending':'missed'} ${isToday?'today':''}" title="${d} ${label}" aria-label="${d} ${label}">${checked?'●':isToday?'○':'×'}</span>`)}return `<div class="project-checkline"><div class="project-checkdays">${marks.join('')}</div></div>`}
 function selectProject(id){db.projectPrefs.currentId=id;save();renderProjects()}
-function renderProjects(){if(!$('projectPanel'))return;ensureProjectPref();db.projects=db.projects.map(normalizeProject);let cards=db.projects.map(p=>{let c=projectCounts(p),active=currentProject()?.id===p.id;return `<div class="project-entry ${active?'active':''}"><button class="project-card ${active?'active':''}" onclick="selectProject('${p.id}')"><span class="project-card-title">${esc(p.title)}</span><span class="project-card-meta"><span>${c.pct}%</span><span>${c.done}/${c.total}</span></span><span class="project-strip">${projectBlocks(p)}</span>${p.due?`<span class="project-target-date">${esc(projectTargetDate(p.due))}</span><span class="project-due">${esc(projectDueText(p))}</span>`:''}</button>${projectCheckLine(p)}</div>`}).join('')||'<div class="empty">暂无项目，点击＋新建项目。</div>';let p=currentProject(),detail='';if(p){let c=projectCounts(p);let todos=[...(p.todos||[])].sort((a,b)=>Number(a.done)-Number(b.done)||(a.createdAt||'').localeCompare(b.createdAt||''));let visible=p.showCompletedTodos?todos:todos.filter(x=>!x.done);detail=`<section class="section"><div class="sectionhead"><h2>${esc(p.title)}</h2><button onclick="editProject('${p.id}')" aria-label="编辑项目">✎</button></div><div class="project-overview"><div class="project-bar"><span style="width:${c.pct}%"></span></div><div class="project-strip">${projectBlocks(p)}</div><div class="project-legend">${projectLegend(p)}</div></div><div class="project-subhead"><h3>模块（${c.total}）</h3><div class="project-subactions"><button class="project-mini-btn" onclick="manageProjectStatuses()">状态设置</button><button class="project-mini-btn" onclick="editProjectModule('${p.id}')">＋ 添加模块</button></div></div><div>${p.modules.map(m=>`<div class="project-module-row"><button class="project-module-edit" onclick="editProjectModule('${p.id}','${m.id}')">${esc(m.title)}${m.remark?`<span class="project-module-remark">${esc(m.remark)}</span>`:''}</button><button class="project-status-pill status-${m.status||'not_started'}" style="background:${projectStatusColor(m.status)};color:${projectStatusInk(m.status)}" onclick="chooseProjectModuleStatus('${p.id}','${m.id}')" aria-label="选择模块状态">${esc(projectStatusText(m.status||'not_started'))}</button></div>`).join('')||'<div class="project-todo-empty">暂无模块，点击“添加模块”。</div>'}</div><div class="project-subhead"><h3>Todo</h3><div class="project-subactions"><button class="project-mini-btn" onclick="toggleProjectCompletedView('${p.id}')">${p.showCompletedTodos?'隐藏已完成':'显示已完成'}</button><button class="project-mini-btn" onclick="editProjectTodo('${p.id}')">＋ 添加 Todo</button></div></div><div class="project-countline">${(p.todos||[]).filter(x=>x.done).length}/${(p.todos||[]).length} 已完成</div><div>${visible.map(t=>`<div class="project-todo-row"><button class="check ${t.done?'done':''}" onclick="toggleProjectTodo('${p.id}','${t.id}')">${t.done?'✓':''}</button><button class="project-todo-edit ${t.done?'completed':''}" onclick="editProjectTodo('${p.id}','${t.id}')">${esc(t.title)}</button></div>`).join('')||'<div class="project-todo-empty">暂无 Todo，点击“添加 Todo”。</div>'}</div>${renderProjectNotes(p)}</section>`}
+function renderProjects(){if(!$('projectPanel'))return;ensureProjectPref();db.projects=db.projects.map(normalizeProject);let cards=db.projects.map(p=>{let c=projectCounts(p),active=currentProject()?.id===p.id;return `<div class="project-entry ${active?'active':''}"><button class="project-card ${active?'active':''}" onclick="selectProject('${p.id}')"><span class="project-card-title">${esc(p.title)}</span><span class="project-card-meta"><span>${c.pct}%</span><span>${c.done}/${c.total}</span></span><span class="project-strip">${projectBlocks(p)}</span>${p.due?`<span class="project-target-date">${esc(projectTargetDate(p.due))}</span><span class="project-due">${esc(projectDueText(p))}</span>`:''}</button>${projectCheckLine(p)}</div>`}).join('')||'<div class="empty">暂无项目，点击＋新建项目。</div>';let p=currentProject(),detail='';if(p){let c=projectCounts(p);let todos=[...(p.todos||[])].sort((a,b)=>Number(a.done)-Number(b.done)||(a.createdAt||'').localeCompare(b.createdAt||''));let visible=p.showCompletedTodos?todos:todos.filter(x=>!x.done);detail=`<section class="section"><div class="sectionhead"><h2>${esc(p.title)}</h2><button onclick="editProject('${p.id}')" aria-label="编辑项目">✎</button></div><div class="project-overview"><div class="project-bar"><span style="width:${c.pct}%"></span></div><div class="project-strip">${projectBlocks(p)}</div><div class="project-legend">${projectLegend(p)}</div></div><div class="project-subhead"><h3>模块（${c.total}）</h3><div class="project-subactions"><button class="project-mini-btn" onclick="manageProjectStatuses()">状态设置</button><button class="project-mini-btn" onclick="editProjectModule('${p.id}')">＋ 添加模块</button></div></div><div>${p.modules.map(m=>`<div class="project-module-row" data-find-id="${esc(m.id)}"><button class="project-module-edit" onclick="editProjectModule('${p.id}','${m.id}')">${esc(m.title)}${m.remark?`<span class="project-module-remark">${esc(m.remark)}</span>`:''}</button><button class="project-status-pill status-${m.status||'not_started'}" style="background:${projectStatusColor(m.status)};color:${projectStatusInk(m.status)}" onclick="chooseProjectModuleStatus('${p.id}','${m.id}')" aria-label="选择模块状态">${esc(projectStatusText(m.status||'not_started'))}</button></div>`).join('')||'<div class="project-todo-empty">暂无模块，点击“添加模块”。</div>'}</div><div class="project-subhead"><h3>Todo</h3><div class="project-subactions"><button class="project-mini-btn" onclick="toggleProjectCompletedView('${p.id}')">${p.showCompletedTodos?'隐藏已完成':'显示已完成'}</button><button class="project-mini-btn" onclick="editProjectTodo('${p.id}')">＋ 添加 Todo</button></div></div><div class="project-countline">${(p.todos||[]).filter(x=>x.done).length}/${(p.todos||[]).length} 已完成</div><div>${visible.map(t=>`<div class="project-todo-row" data-find-id="${esc(t.id)}"><button class="check ${t.done?'done':''}" onclick="toggleProjectTodo('${p.id}','${t.id}')">${t.done?'✓':''}</button><button class="project-todo-edit ${t.done?'completed':''}" onclick="editProjectTodo('${p.id}','${t.id}')">${esc(t.title)}</button></div>`).join('')||'<div class="project-todo-empty">暂无 Todo，点击“添加 Todo”。</div>'}</div>${renderProjectNotes(p)}</section>`}
 $('projectPanel').innerHTML=`<section class="section"><div class="sectionhead"><h2>项目进度<svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></h2><button onclick="editProject()" aria-label="新增项目">＋</button></div><div class="project-list">${cards}</div></section>${detail}`;}
 function projectCommit(focusId){if(focusId)db.projectPrefs.currentId=focusId;save();closeSheet();setTab('project');render()}
 function editProject(id){let p=id?projectById(id):{id:uid(),title:'',start:'',due:'',modules:[],todos:[],showCompletedTodos:true};show(`<h2>${id?'编辑':'新增'}项目</h2><form id="projectForm"><label>项目名称</label><input name="title" required maxlength="100" value="${esc(p.title||'')}" placeholder="例如：论文修改"><label>开始日期（可选）</label><input type="date" name="start" value="${esc(p.start||'')}"><label>截止日期（可选）</label><input type="date" name="due" value="${esc(p.due||'')}"><div class="actions">${id?`<button type="button" style="color:#b45c56" onclick="deleteProject('${p.id}')">删除项目</button>`:''}<button type="button" onclick="closeSheet()">取消</button><button class="save" type="submit">保存</button></div></form>`);$('projectForm').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.currentTarget));f.title=String(f.title||'').trim();if(!f.title){alert('请输入项目名称');return}if(f.start&&f.due&&f.start>f.due){alert('开始日期不能晚于截止日期');return}if(id){if(!projectDateValid(p.checkStart))p.checkStart=projectCheckStart(p);p.title=f.title;p.start=f.start||'';p.due=f.due||'';projectCommit(p.id)}else{db.projects.push(normalizeProject({id:p.id,title:f.title,start:f.start||'',checkStart:today,checkins:{},due:f.due||'',modules:[],todos:[],showCompletedTodos:true}));projectCommit(p.id)}}}
@@ -468,7 +521,7 @@ function toggleProjectTodo(pid,tid){let p=projectById(pid),t=p?.todos.find(x=>x.
 function toggleProjectCompletedView(pid){let p=projectById(pid);if(!p)return;p.showCompletedTodos=!p.showCompletedTodos;save();renderProjects()}
 
 function projectNotes(p){return Array.isArray(p.notes)?p.notes:[]}
-function renderProjectNotes(p){return `<div class="project-subhead"><h3>Memo（${projectNotes(p).length}）</h3><div class="project-subactions"><button class="project-mini-btn" onclick="editProjectNote('${p.id}')">＋ 添加备忘</button></div></div><div>${projectNotes(p).map(n=>`<div class="project-note-row"><button class="project-note-edit" onclick="editProjectNote('${p.id}','${n.id}')">${esc(n.text)}</button><span class="chev" aria-hidden="true">›</span></div>`).join('')||'<div class="project-todo-empty">暂无备忘，点击“添加备忘”。</div>'}</div>`}
+function renderProjectNotes(p){return `<div class="project-subhead"><h3>Memo（${projectNotes(p).length}）</h3><div class="project-subactions"><button class="project-mini-btn" onclick="editProjectNote('${p.id}')">＋ 添加备忘</button></div></div><div>${projectNotes(p).map(n=>`<div class="project-note-row" data-find-id="${esc(n.id)}"><button class="project-note-edit" onclick="editProjectNote('${p.id}','${n.id}')">${esc(n.text)}</button><span class="chev" aria-hidden="true">›</span></div>`).join('')||'<div class="project-todo-empty">暂无备忘，点击“添加备忘”。</div>'}</div>`}
 function editProjectNote(pid,nid){let p=projectById(pid);if(!p)return;let n=nid?projectNotes(p).find(x=>x.id===nid):null;if(nid&&!n)return;show(`<h2>${n?'编辑':'添加'}Memo</h2><p class="small">${esc(p.title)}</p><form id="projectNoteForm"><label>备忘内容</label><textarea name="text" rows="5" required maxlength="10000" placeholder="记录想法、注意事项或修改建议">${esc(n?.text||'')}</textarea><div class="actions">${n?`<button type="button" style="color:#b45c56" onclick="deleteProjectNote('${pid}','${nid}')">删除备忘</button>`:''}<button type="button" onclick="closeSheet()">取消</button><button class="save" type="submit">保存</button></div></form>`);$('projectNoteForm').onsubmit=e=>{e.preventDefault();let text=String(new FormData(e.currentTarget).get('text')||'').trim();if(!text){alert('请输入备忘内容');return}let current=projectById(pid);if(!current)return;let notes=projectNotes(current);if(nid){let item=notes.find(x=>x.id===nid);if(!item)return;item.text=text}else{notes.push({id:uid(),text,createdAt:new Date().toISOString()})}current.notes=notes;projectCommit(pid)}}
 function deleteProjectNote(pid,nid){let p=projectById(pid);if(p&&confirm('确定删除该条备忘？')){p.notes=projectNotes(p).filter(n=>n.id!==nid);projectCommit(pid)}}
 
@@ -666,7 +719,7 @@ list.addEventListener('click',e=>{if(e.target.closest('.swipe-delete'))return;le
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.schedule-swipe'))closeOthers(null)});
 })();
 
-function manageBackup(){show(`<h2>数据备份与恢复</h2><p class="small">备份包含日程、待办、打卡、备忘、项目、成就及设置。导入会替换当前数据，请先备份。备份文件含个人信息，请妥善保存。</p><button class="choice" onclick="exportBackup()">导出 JSON 备份</button><label>选择备份文件<input id="backupFile" type="file" accept=".json,application/json"></label><button class="choice" onclick="importBackup()">导入并恢复</button><div class="actions"><button onclick="settingsMenu()">返回</button></div><p class="small">日日 V4.18 · 手机安装版</p>`)}
+function manageBackup(){show(`<h2>数据备份与恢复</h2><p class="small">备份包含日程、待办、打卡、备忘、项目、成就及设置。导入会替换当前数据，请先备份。备份文件含个人信息，请妥善保存。</p><button class="choice" onclick="exportBackup()">导出 JSON 备份</button><label>选择备份文件<input id="backupFile" type="file" accept=".json,application/json"></label><button class="choice" onclick="importBackup()">导入并恢复</button><div class="actions"><button onclick="settingsMenu()">返回</button></div><p class="small">日日 V4.19 · 手机安装版</p>`)}
 function exportBackup(){const data=JSON.stringify({app:'riri-planner',version:3,exportedAt:new Date().toISOString(),data:db},null,2);const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='riri-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 async function importBackup(){const f=$('backupFile').files[0];if(!f){alert('请先选择备份文件');return}try{const obj=JSON.parse(await f.text());const data=obj.app==='riri-planner'?obj.data:obj;if(!data||typeof data!=='object'||!['schedule','todo','habit'].every(k=>Array.isArray(data[k])&&data[k].every(x=>x&&typeof x==='object'&&typeof x.id==='string'&&typeof x.title==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date))))throw Error('备份格式不正确');if(!confirm('恢复备份将替换当前全部数据，是否继续？'))return;localStorage.setItem(key,JSON.stringify(data));localStorage.removeItem(key+'-reminders-fired');location.reload()}catch(e){alert('导入失败：'+e.message)}}
 if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(e=>console.warn('离线缓存注册失败',e)))}
@@ -700,4 +753,171 @@ const originalSave=save;let lastCloudSave=stable(db);save=function(){originalSav
 const statusButton=document.createElement('button');statusButton.id='cloudBadge';statusButton.className='choice';statusButton.style.cssText='font-size:12px;padding:5px 12px;margin:0;width:100%;text-align:right;color:#103968;background:#f5f7fa;border:0';statusButton.textContent='云同步：未连接';statusButton.onclick=manageCloud;document.querySelector('main').prepend(statusButton);
 setInterval(()=>cloudSync(),15000);window.addEventListener('online',()=>cloudSync());window.addEventListener('focus',()=>cloudSync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync()});cloudSync();
 
+</script><script>
+// Local, cross-date search. No stored index or search history.
+(function setupFinder(){
+ const dlg=$('finder'), q=$('findQuery'), list=$('findResults'), info=$('findInfo'), kinds=$('findKinds');
+ const labels={all:'全部',schedule:'日程',todo:'待办',habit:'打卡',project:'项目',memo:'备忘',achievement:'成就'};
+ let scope='all', hits=[], limit=40, timer, matcher, lastTarget;
+ const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
+ const lower=s=>clean(s).toLowerCase();
+ const compact=(s,n)=>s.length<=n?s:s.slice(0,n)+'…';
+ const state=x=>x.done?'已完成':'未完成';
+ // Represent a series once, using the next valid date or its last occurrence.
+ function seriesDate(x){
+  if(!validAchievementDate(x.date))return '';
+  if(!['daily','weekly','weekdays'].includes(x.repeat))return occurs(x,x.date)?x.date:'';
+  let end=x.repeatEnd==='date'?x.repeatUntil:'';
+  if(x.repeatEnd==='count'){
+   const n=Number(x.repeatCount);
+   if(!Number.isInteger(n)||n<1||n>100000)return '';
+   if(x.repeat==='weekdays'){
+    let first=x.date;
+    while([0,6].includes(parse(first).getDay()))first=shift(first,1);
+    end=shift(first,n-1+2*Math.floor((parse(first).getDay()-1+n-1)/5));
+   }else end=shift(x.date,(n-1)*(x.repeat==='weekly'?7:1));
+  }
+  const maxSteps=7*((x.excludedDates||[]).length+1);
+  let d=today<x.date?x.date:today;
+  for(let i=0;i<maxSteps&&(!end||d<=end);i++,d=shift(d,1))if(occurs(x,d))return d;
+  d=end&&end<today?end:shift(today,-1);
+  for(let i=0;i<maxSteps&&d>=x.date;i++,d=shift(d,-1))if(occurs(x,d))return d;
+  return '';
+ }
+ function search(words){
+  const found=[];
+  function add(kind,x,meta='',extra='',date='',sub='',parent=''){
+   if(scope!=='all'&&scope!==kind)return;
+   const title=clean(x.title??x.text),note=clean(extra),subtitle=clean(meta);
+   const text=lower([title,note,subtitle,date].join(' '));
+   if(!words.every(w=>text.includes(w)))return;
+   const name=lower(title);
+   const rank=name===words.join(' ')?0:words.every(w=>name.includes(w))?1:2;
+   found.push({kind,id:x.id,title,note,subtitle,date,sub,parent,rank});
+  }
+  if(scope==='all'||scope==='schedule')for(const x of db.schedule){
+   const d=seriesDate(x);if(!d)continue;
+   const repeat={daily:'每天',weekly:'每周',weekdays:'工作日'}[x.repeat];
+   add('schedule',x,[d,x.start,category(x).name,repeat].filter(Boolean).join(' · '),x.note,d);
+  }
+  for(const x of db.todo){
+   const d=x.done&&x.completedDate||x.date;
+   add('todo',x,[d,state(x)].join(' · '),x.note,d);
+  }
+  for(const x of db.habit)add('habit',x,'开始于 '+x.date,'',x.date);
+  for(const m of db.memos){
+   add('memo',m,'清单');
+   for(const item of m.items)add('memo',item,m.title+' · '+state(item),'','','item',m.id);
+  }
+  for(const p of db.projects){
+   add('project',p,p.due?'截止 '+p.due:'项目进度','',p.due||'');
+   for(const m of p.modules)add('project',m,p.title+' · 模块',m.remark,'','module',p.id);
+   for(const t of p.todos)add('project',t,p.title+' · 待办 · '+state(t),'','','todo',p.id);
+   for(const n of projectNotes(p))add('project',n,p.title+' · 备忘','','','note',p.id);
+  }
+  for(const x of achievementItems())add('achievement',x,[x.date,x.time].filter(Boolean).join(' · '),'',x.date);
+  const distance=d=>d?Math.abs(Date.parse(d)-Date.parse(today)):Infinity;
+  return found.sort((a,b)=>a.rank-b.rank||distance(a.date)-distance(b.date));
+ }
+ function highlight(text,n){
+  const at=text.search(matcher),start=at>n/2?Math.max(0,at-16):0;
+  const snippet=(start?'…':'')+compact(text.slice(start),n);
+  let out='',pos=0;
+  for(const m of snippet.matchAll(matcher)){
+   out+=esc(snippet.slice(pos,m.index))+'<mark>'+esc(m[0])+'</mark>';
+   pos=m.index+m[0].length;
+  }
+  return out+esc(snippet.slice(pos));
+ }
+ function draw(){
+  const rows=hits.slice(0,limit).map((h,i)=>{
+   const detail=h.note?'<span class="find-excerpt">'+highlight(h.note,96)+'</span>':'';
+   return '<button type="button" data-hit="'+i+'"><span class="find-meta"><b>'+labels[h.kind]+'</b><span>'+highlight(h.subtitle,56)+'</span></span><span>'+highlight(h.title,120)+'</span>'+detail+'</button>';
+  });
+  if(hits.length>limit)rows.push('<button type="button" id="findMore">显示更多（还剩 '+(hits.length-limit)+' 条）</button>');
+  list.innerHTML=rows.join('');
+ }
+ function refresh(){
+  clearTimeout(timer);
+  const words=[...new Set(lower(q.value).split(' ').filter(Boolean))];
+  list.scrollTop=0;limit=40;hits=[];list.replaceChildren();
+  if(!words.length){
+   info.textContent='跨日期搜索标题和备注，多个关键词用空格分隔。';return;
+  }
+  matcher=new RegExp(words.sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'giu');
+  hits=search(lower(q.value).split(' '));
+  info.textContent=hits.length?'找到 '+hits.length+' 条记录':'没有找到匹配的记录，请换个关键词或搜索范围。';
+  draw();
+ }
+ for(const [k,name] of Object.entries(labels)){
+  const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.scope=k;
+  b.setAttribute('aria-pressed',String(k===scope));kinds.append(b);
+  b.onclick=()=>{
+   scope=k;
+   for(const item of kinds.children)item.setAttribute('aria-pressed',String(item===b));
+   q.placeholder=k==='all'?'搜索全部记录':'搜索'+name;refresh();
+  };
+ }
+ function jump(h){
+  let row;
+  const by=(selector,key,id)=>[...document.querySelectorAll(selector)].find(r=>r.dataset[key]===String(id));
+  if(['todo','schedule','habit'].includes(h.kind)){
+   const x=db[h.kind].find(x=>x.id===h.id);if(!x)return refresh();
+   let date=h.kind==='habit'&&x.date<=today?today:h.date;
+   if(h.kind==='schedule')date=seriesDate(x);
+   if(h.kind==='todo')date=x.done&&x.completedDate||x.date;
+   if(!validAchievementDate(date)||h.kind==='todo'&&x.completedDate===null&&date===today){
+    dlg.close();edit(h.kind,h.id);return;
+   }
+   setTab('agenda');selectDate(date);
+   row=h.kind==='habit'?by('#habits [data-habit-key]','habitKey',h.id):
+     h.kind==='schedule'?by('#schedule [data-schedule-id]','scheduleId',h.id):by('#todo [data-todo-id]','todoId',h.id);
+  }else if(h.kind==='achievement'){
+   if(!validAchievementDate(h.date))return;
+   achievementMode='day';setTab('achievement');selectDate(h.date);
+   row=by('#achievementDayList [data-achievement-id]','achievementId',h.id);
+  }else if(h.kind==='memo'){
+   const m=db.memos.find(m=>m.id===(h.parent||h.id));if(!m)return refresh();
+   setTab('memo');
+   if(h.sub&&m.collapsed)toggleMemoList(m.id);
+   const head=by('#memoLists .memo-head','memoId',m.id);
+   row=h.sub?[...head.parentElement.querySelectorAll('[data-memo-item-id]')].find(r=>r.dataset.memoItemId===h.id):head;
+  }else{
+   const p=projectById(h.parent||h.id);if(!p)return refresh();
+   setTab('project');selectProject(p.id);
+   if(h.sub==='todo'&&!p.showCompletedTodos&&p.todos.some(t=>t.id===h.id&&t.done))toggleProjectCompletedView(p.id);
+   row=h.sub?by('#projectPanel .project-'+h.sub+'-row','findId',h.id):document.querySelector('#projectPanel .project-card.active');
+  }
+  if(!row){refresh();return}
+  dlg.close();
+  lastTarget?.classList.remove('find-target');lastTarget=row;
+  row.classList.add('find-target');
+  const focus=row.matches('button')?row:row.querySelector('.edit,.name,.memo-title,.project-module-edit,.project-todo-edit,.project-note-edit');
+  focus?.focus({preventScroll:true});
+  row.scrollIntoView({block:'center',behavior:'instant'});
+  setTimeout(()=>row.classList.remove('find-target'),2600);
+ }
+ list.onclick=e=>{
+  if(e.target.closest('#findMore')){const pos=list.scrollTop;limit+=40;draw();list.scrollTop=pos;return}
+  const b=e.target.closest('[data-hit]');if(b&&hits[b.dataset.hit])jump(hits[b.dataset.hit]);
+ };
+ q.oninput=()=>{clearTimeout(timer);list.replaceChildren();hits=[];timer=setTimeout(refresh,85)};
+ q.onkeydown=e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();refresh();list.querySelector('button')?.focus()}
+ };
+ function open(){
+  if($('overlay').classList.contains('open'))return;
+  if(!dlg.open)dlg.showModal();
+  q.focus();q.select();refresh();
+ }
+ $('findOpen').onclick=open;$('findClose').onclick=()=>dlg.close();
+ dlg.onclose=()=>{clearTimeout(timer);hits=[];list.replaceChildren()};
+ dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}};
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!$('overlay').classList.contains('open')){
+   e.preventDefault();open();
+  }
+ });
+})();
 </script></body></html>
